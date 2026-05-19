@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>系統登入</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-body">
+
+<div class="login-card">
+    <h1>屏東縣政府衛生局</h1>
+    <h2>物流資訊彙整系統</h2>
+
+    {% if error %}
+    <div class="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/login">
+        <div class="form-group">
+            <label>帳號</label>
+            <input type="text" name="username" placeholder="請輸入帳號" required>
+        </div>
+
+        <div class="form-group">
+            <label>密碼</label>
+            <input type="password" name="password" placeholder="請輸入密碼" required>
+        </div>
+
+        <button type="submit" class="primary-btn full">
+            登入
+        </button>
+    </form>
+
+    <div class="login-note">
+        <p>管理員：admin / admin123</p>
+        <p>科室帳號：疾管、保健、行政、企劃等</p>
+        <p>預設密碼：123456</p>
+    </div>
+</div>
+
+</body>
+</html>

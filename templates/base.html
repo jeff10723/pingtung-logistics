@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>屏東縣政府衛生局物流資訊彙整系統</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-title">
+        屏東縣政府衛生局｜物流資訊彙整系統
+    </div>
+
+    {% if user %}
+    <div class="topbar-user">
+        <a href="/logistics" class="nav-link">物流單</a>
+        <a href="/reports/summary" class="nav-link">物流彙整表</a>
+
+        {% if user.role == "admin" %}
+        <a href="/audit-logs" class="nav-link">操作紀錄</a>
+        {% endif %}
+
+        <span>{{ user.department }}</span>
+        <a href="/logout" class="logout-btn">登出</a>
+    </div>
+    {% endif %}
+</header>
+
+<main class="main-container">
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

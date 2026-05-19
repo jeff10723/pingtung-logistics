@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>操作紀錄</h1>
+        <p>紀錄登入、新增、修改、刪除、報表查詢等系統操作</p>
+    </div>
+</div>
+
+<section class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>時間</th>
+                <th>帳號</th>
+                <th>科室</th>
+                <th>動作</th>
+                <th>說明</th>
+                <th>IP</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% if logs %}
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.created_at }}</td>
+                    <td>{{ log.username }}</td>
+                    <td>{{ log.department }}</td>
+                    <td>
+                        <span class="tag">{{ log.action }}</span>
+                    </td>
+                    <td>{{ log.description }}</td>
+                    <td>{{ log.ip_address }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        尚無操作紀錄
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

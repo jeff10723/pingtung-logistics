@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        {% if mode == "create" %}
+        <h1>新增物流單</h1>
+        <p>建立新的物流配送資料</p>
+        {% else %}
+        <h1>編輯物流單</h1>
+        <p>修改既有物流配送資料</p>
+        {% endif %}
+    </div>
+
+    <a href="/logistics" class="secondary-btn">
+        返回列表
+    </a>
+</div>
+
+<section class="form-card">
+    {% if mode == "create" %}
+    <form method="post" action="/logistics/create">
+    {% else %}
+    <form method="post" action="/logistics/{{ order.id }}/edit">
+    {% endif %}
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>科室</label>
+                <input type="text" value="{{ user.department }}" disabled>
+            </div>
+
+            <div class="form-group">
+                <label>承辦人</label>
+                <input
+                    type="text"
+                    name="handler_name"
+                    value="{{ order.handler_name if order else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>配送日期</label>
+                <input
+                    type="date"
+                    name="delivery_date"
+                    value="{{ order.delivery_date if order else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>路線</label>
+                <select name="route_type" id="route_type" required onchange="updateLocations()">
+                    <option value="">請選擇路線</option>
+                    <option value="屏北線" {% if order and order.route_type == "屏北線" %}selected{% endif %}>
+                        屏北線
+                    </option>
+                    <option value="屏南線" {% if order and order.route_type == "屏南線" %}selected{% endif %}>
+                        屏南線
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>配送地點</label>
+                <select
+                    name="delivery_location"
+                    id="delivery_location"
+                    data-selected="{{ order.delivery_location if order else '' }}"
+                    required
+                >
+                    <option value="">請先選擇路線</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>品項</label>
+                <input
+                    type="text"
+                    name="item_name"
+                    value="{{ order.item_name if order else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>數量</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="quantity"
+                    value="{{ order.quantity if order else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>單位</label>
+                <input
+                    type="text"
+                    name="unit"
+                    value="{{ order.unit if order else '' }}"
+                    placeholder="例：箱、件、包"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="primary-btn">
+                {% if mode == "create" %}
+                新增資料
+                {% else %}
+                儲存修改
+                {% endif %}
+            </button>
+
+            <a href="/logistics" class="secondary-btn">
+                取消
+            </a>
+        </div>
+    </form>
+</section>
+
+<script>
+const routeLocations = {
+    "屏北線": [
+        "屏東市", "萬丹鄉", "新園鄉", "琉球鄉", "東港鎮",
+        "林邊鄉", "佳冬鄉", "枋寮鄉", "枋山鄉", "車城鄉",
+        "恆春鎮", "滿州鄉", "牡丹鄉", "獅子鄉", "春日鄉", "新埤鄉"
+    ],
+    "屏南線": [
+        "長治鄉", "霧台鄉", "瑪家鄉", "三地門鄉", "鹽埔鄉",
+        "高樹鄉", "里港鄉", "九如鄉", "竹田鄉", "潮州鎮",
+        "崁頂鄉", "南州鄉", "來義鄉", "泰武鄉", "萬巒鄉",
+        "內埔鄉", "麟洛鄉"
+    ]
+};
+
+function updateLocations() {
+    const routeSelect = document.getElementById("route_type");
+    const locationSelect = document.getElementById("delivery_location");
+    const selectedRoute = routeSelect.value;
+    const selectedLocation = locationSelect.dataset.selected;
+
+    locationSelect.innerHTML = "";
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "請選擇配送地點";
+    locationSelect.appendChild(defaultOption);
+
+    if (!selectedRoute || !routeLocations[selectedRoute]) {
+        return;
+    }
+
+    routeLocations[selectedRoute].forEach(location => {
+        const option = document.createElement("option");
+        option.value = location;
+        option.textContent = location;
+
+        if (location === selectedLocation) {
+            option.selected = true;
+        }
+
+        locationSelect.appendChild(option);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", updateLocations);
+</script>
+
+{% endblock %}

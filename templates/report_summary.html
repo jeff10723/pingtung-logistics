@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>物流彙整表</h1>
+        <p>依日期與路線產生司機配送與簽收用報表</p>
+    </div>
+
+    <button onclick="window.print()" class="primary-btn">
+        列印報表
+    </button>
+</div>
+
+<section class="filter-card no-print">
+    <form method="get" action="/reports/summary" class="filter-form">
+        <div class="form-group">
+            <label>配送日期</label>
+            <input type="date" name="date" value="{{ date }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>路線</label>
+            <select name="route" required>
+                <option value="">請選擇路線</option>
+                <option value="屏北線" {% if route == "屏北線" %}selected{% endif %}>屏北線</option>
+                <option value="屏南線" {% if route == "屏南線" %}selected{% endif %}>屏南線</option>
+            </select>
+        </div>
+
+        <button type="submit" class="primary-btn">產生報表</button>
+    </form>
+</section>
+
+<section class="table-card">
+    <div class="report-title">
+        <h2>屏東縣政府衛生局物流彙整表</h2>
+        <p>日期：{{ date if date else "未選擇" }}　路線：{{ route if route else "未選擇" }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>配送地點</th>
+                <th>科室</th>
+                <th>品項</th>
+                <th>數量</th>
+                <th>單位</th>
+                <th>承辦人</th>
+                <th>狀態</th>
+                <th>司機點收</th>
+                <th>簽收</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% if orders %}
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.delivery_location }}</td>
+                    <td>{{ order.department }}</td>
+                    <td>{{ order.item_name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.unit }}</td>
+                    <td>{{ order.handler_name }}</td>
+                    <td>{{ order.status }}</td>
+                    <td>
+                        {% if order.driver_checked_by %}
+                            {{ order.driver_checked_by }}
+                        {% else %}
+                            __________________
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.signed_by %}
+                            {{ order.signed_by }}
+                        {% else %}
+                            __________________
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="9" class="empty">
+                        請選擇日期與路線產生報表，或目前沒有資料。
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

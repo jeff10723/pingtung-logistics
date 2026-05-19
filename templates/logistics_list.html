@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>物流單列表</h1>
+        <p>可查詢、新增、編輯、刪除與更新物流狀態</p>
+    </div>
+
+    <a href="/logistics/create" class="primary-btn">
+        新增物流單
+    </a>
+</div>
+
+<section class="filter-card">
+    <form method="get" action="/logistics" class="filter-form">
+        <div class="form-group">
+            <label>配送日期</label>
+            <input type="date" name="date" value="{{ date }}">
+        </div>
+
+        <div class="form-group">
+            <label>路線</label>
+            <select name="route">
+                <option value="">全部路線</option>
+                <option value="屏北線" {% if route == "屏北線" %}selected{% endif %}>屏北線</option>
+                <option value="屏南線" {% if route == "屏南線" %}selected{% endif %}>屏南線</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>狀態</label>
+            <select name="status">
+                <option value="">全部狀態</option>
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if status == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="primary-btn">查詢</button>
+            <a href="/logistics" class="secondary-btn">清除</a>
+        </div>
+    </form>
+</section>
+
+<section class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>日期</th>
+                <th>科室</th>
+                <th>路線</th>
+                <th>配送地點</th>
+                <th>承辦人</th>
+                <th>品項</th>
+                <th>數量</th>
+                <th>單位</th>
+                <th>狀態</th>
+                <th>司機</th>
+                <th>簽收人</th>
+                <th width="240">狀態更新</th>
+                <th width="150">操作</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% if orders %}
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.delivery_date }}</td>
+
+                    <td>{{ order.department }}</td>
+
+                    <td>
+                        <span class="tag">{{ order.route_type }}</span>
+                    </td>
+
+                    <td>{{ order.delivery_location }}</td>
+
+                    <td>{{ order.handler_name }}</td>
+
+                    <td>{{ order.item_name }}</td>
+
+                    <td>{{ order.quantity }}</td>
+
+                    <td>{{ order.unit }}</td>
+
+                    <td>
+                        <span class="status-badge">{{ order.status }}</span>
+                    </td>
+
+                    <td>
+                        {% if order.driver_checked_by %}
+                            {{ order.driver_checked_by }}
+                        {% else %}
+                            <span class="muted-text">尚未點收</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if order.signed_by %}
+                            {{ order.signed_by }}
+                        {% else %}
+                            <span class="muted-text">尚未簽收</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="post" action="/logistics/{{ order.id }}/status" class="status-form">
+                            <select name="status">
+                                {% for s in statuses %}
+                                <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>
+                                    {{ s }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            <input
+                                type="text"
+                                name="driver_checked_by"
+                                placeholder="司機姓名"
+                                value="{{ order.driver_checked_by if order.driver_checked_by else '' }}"
+                            >
+
+                            <input
+                                type="text"
+                                name="signed_by"
+                                placeholder="簽收人"
+                                value="{{ order.signed_by if order.signed_by else '' }}"
+                            >
+
+                            <button type="submit" class="small-btn">
+                                更新
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <a href="/logistics/{{ order.id }}/edit" class="edit-btn">
+                                編輯
+                            </a>
+
+                            <form method="post" action="/logistics/{{ order.id }}/delete" onsubmit="return confirm('確定要刪除這筆物流單嗎？');">
+                                <button type="submit" class="delete-btn">
+                                    刪除
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="13" class="empty">
+                        尚無物流資料
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}
